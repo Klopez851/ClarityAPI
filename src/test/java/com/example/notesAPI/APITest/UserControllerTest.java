@@ -26,6 +26,8 @@ class UserControllerTest {
     /// CREATE USER TESTS ///
     /// //////////////////////
 
+    //todo: add misssing jwt token tests to every method/enpoint
+    // todo centralize the username, email, password to global variables, making it easy to make usrname chanegs
     @Test
     //TODO: figure out a way of dynamically incrementing order numbers based on test position, look into MethodOrderer
     @Order(1)
