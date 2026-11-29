@@ -46,7 +46,7 @@ public class UITemplateController {
     })
     @Operation(summary = "creates ui templates", description = "allows users to store their custom ui templates")
 
-    @PostMapping("/create")
+    @PostMapping("/createTemplate")
     public ApiResponseDTO<String> createTemplate(@RequestBody CreateTemplateDTO template, HttpServletRequest request) {
         if (!template.isValid()) {
             throw new IllegalArgumentException("All fields (template name, and template details) must be filled out");
@@ -94,7 +94,7 @@ public class UITemplateController {
     @PatchMapping("/updateTemplateDetails")
     public ApiResponseDTO<String> updateTemplateDetails(@RequestBody UpdateTemplateDTO template, HttpServletRequest request) {
         if (!template.isValid()) {
-            throw new IllegalArgumentException("The field newInfo must be provided");
+            throw new IllegalArgumentException("All fields (templateID, newInfo) must be provided");
         }
 
         return service.updateTemplateDetails(template, request);
