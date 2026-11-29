@@ -43,6 +43,8 @@ public class LabelService {
         //find user
         Optional<UserTable> user = userRepo.findByEmail(email);
 
+        //todo add logic to prevent duplicate labels from being created
+
         // get user
         if (user.isEmpty()) {
             throw new IllegalArgumentException("Valid email needed to create label");
@@ -110,6 +112,7 @@ public class LabelService {
             throw new ResourceNotFoundException("A label with that ID doesn't exist");
         }
 
+        //todo add message bellow as a warning to api response
         //make sure the labels are the same
         if (label.get().getLabelName().equals(reqLabelName)) {
             return new ApiResponseDTO<String>(
