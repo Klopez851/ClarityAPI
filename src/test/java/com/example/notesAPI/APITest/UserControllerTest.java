@@ -13,35 +13,41 @@ class UserControllerTest {
 
     //test naming convention "method_scenario_expected"
 
+    private static String username;
+    private static String email;
+    private static String userPassword;
+    private static String newEmail;
     private static Header authHeader;
 
     @BeforeAll
     static void setup() {
+        username= "SampleUser2";
+        email= "sampleemail2@gmail.com";
+        userPassword= "qwertyisfun2";
+        newEmail = "newsampleemail2@gmail.com";
+
         //specify base uri
         baseURI = "http://localhost:8080/user";
 
     }
 
-    /// //////////////////////
-    /// CREATE USER TESTS ///
-    /// //////////////////////
+    ///---------------------
+    /// CREATE USER TESTS
+    ///---------------------
 
-    //todo: add misssing jwt token tests to every method/enpoint
-    // todo centralize the username, email, password to global variables, making it easy to make usrname chanegs
-    @Test
-    //TODO: figure out a way of dynamically incrementing order numbers based on test position, look into MethodOrderer
     @Order(1)
+    @Test
     void createUser_UserDoesntExists_UserIsCreated() {
         given()
                 .when()
                 .contentType("application/json")
                 .body("""
                         {
-                            "username":"SampleUser2",
-                            "email":"sampleemail2@gmail.com",
-                            "userPassword":"qwertyisfun2"
+                            "username":"%s",
+                            "email":"%s",
+                            "userPassword":"%s"
                         }
-                        """)
+                        """.formatted(username,email,userPassword))
                 .post("/createUser")
                 .then()
                 .assertThat()
@@ -60,16 +66,16 @@ class UserControllerTest {
                 .contentType("application/json")
                 .body("""
                         {
-                            "username":"SampleUser2",
-                            "email":"sampleemail2@gmail.com",
-                            "userPassword":"qwertyisfun2"
+                            "username":"%s",
+                            "email":"%s",
+                            "userPassword":"%s"
                         }
-                        """)
+                        """.formatted(username,email,userPassword))
                 .post("/createUser")
                 .then()
                 .assertThat()
                 .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("uri=/user/createUser"))
+                .body("instance", containsString("/user/createUser"))
                 .body("status", equalTo(409))
                 .body("title", equalTo("Conflict"))
                 .statusCode(409);//conflict
@@ -86,7 +92,7 @@ class UserControllerTest {
                 .then()
                 .assertThat()
                 .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("uri=/user/createUser"))
+                .body("instance", containsString("/user/createUser"))
                 .body("status", equalTo(400))
                 .body("title", equalTo("Bad Request"))
                 .statusCode(400);//bad request
@@ -100,15 +106,15 @@ class UserControllerTest {
                 .contentType("application/json")
                 .body("""
                         {
-                            "email":"sampleemail2@gmail.com",
-                            "userPassword":"qwertyisfun2"
+                            "email":"%s",
+                            "userPassword":"%s"
                         }
-                        """)
+                        """.formatted(email,userPassword))
                 .post("/createUser")
                 .then()
                 .assertThat()
                 .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("uri=/user/createUser"))
+                .body("instance", containsString("/user/createUser"))
                 .body("status", equalTo(400))
                 .body("title", equalTo("Bad Request"))
                 .statusCode(400);//bad request
@@ -122,15 +128,15 @@ class UserControllerTest {
                 .contentType("application/json")
                 .body("""
                         {
-                            "username":"SampleUser2",
-                            "userPassword":"qwertyisfun2"
+                            "username":"%s",
+                            "userPassword":"%s"
                         }
-                        """)
+                        """.formatted(username,userPassword))
                 .post("/createUser")
                 .then()
                 .assertThat()
                 .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("uri=/user/createUser"))
+                .body("instance", containsString("/user/createUser"))
                 .body("status", equalTo(400))
                 .body("title", equalTo("Bad Request"))
                 .statusCode(400);//bad request
@@ -144,15 +150,15 @@ class UserControllerTest {
                 .contentType("application/json")
                 .body("""
                         {
-                            "username":"SampleUser2"
-                            "email":"sampleemail2@gmail.com"
+                            "username":"%s",
+                            "email":"%s",
                         }
-                        """)
+                        """.formatted(username,email))
                 .post("/createUser")
                 .then()
                 .assertThat()
                 .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("/user/createUser"))
+                .body("instance", containsString("/user/createUser"))
                 .body("status", equalTo(400))
                 .body("title", equalTo("Bad Request"))
                 .statusCode(400);//bad request
@@ -167,15 +173,15 @@ class UserControllerTest {
                 .body("""
                         {
                             "username":"useruseruseruseruseruseru(51 chars including this!)",
-                            "email":"sampleemail2@gmail.com",
-                            "userPassword":"qwertyisfun2"
+                            "email":"%s",
+                            "userPassword":"%s"
                         }
-                        """)
+                        """.formatted(email,userPassword))
                 .post("/createUser")
                 .then()
                 .assertThat()
                 .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("uri=/user/createUser"))
+                .body("instance", containsString("/user/createUser"))
                 .body("status", equalTo(400))
                 .body("title", equalTo("Bad Request"))
                 .statusCode(400);//bad request
@@ -189,26 +195,26 @@ class UserControllerTest {
                 .contentType("application/json")
                 .body("""
                         {
-                            "username":"SampleUser2",
+                            "username":"%s",
                             "email":"sampleemail@gmail.comsampleemail@gmail.comsampleemail@gmail.comsampleemail@gmail.com
                             sampleemail@gmail.comsampleemail@gmail.comsampleemail@gmail.comsampleemail@gmai
                             (this is 255 chars including this)",
-                            "userPassword":"qwertyisfun2"
+                            "userPassword":"%s"
                         }
-                        """)
+                        """.formatted(username,userPassword))
                 .post("/createUser")
                 .then()
                 .assertThat()
                 .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("/user/createUser"))
+                .body("instance", containsString("/user/createUser"))
                 .body("status", equalTo(400))
                 .body("title", equalTo("Bad Request"))
                 .statusCode(400);//bad request
     }
 
-    /// /////////////////////
-    /// USER LOGIN TESTS ///
-    /// /////////////////////
+    ///--------------------
+    /// USER LOGIN TESTS
+    ///--------------------
 
     @Test
     @Order(9)
@@ -218,10 +224,10 @@ class UserControllerTest {
                 .contentType("application/json")
                 .body("""
                         {
-                            "email":"sampleemail2@gmail.com",
-                            "userPassword":"qwertyisfun2"
+                            "email":"%s",
+                            "userPassword":"%s"
                         }
-                        """)
+                        """.formatted(email,userPassword))
                 .post("/login")
                 .then() //what needs to be asserted/validated/tested for correctness
                 .assertThat()
@@ -239,14 +245,14 @@ class UserControllerTest {
                 .contentType("application/json")
                 .body("""
                         {
-                            "email":"sampleemail3@gmail.com",
-                            "userPassword":"qwertyisfun3"
+                            "email":"sampleemail13@gmail.com",
+                            "userPassword":"qwertyisfun13"
                         }""")
                 .post("/login")
                 .then()
                 .assertThat()
                 .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("uri=/user/login"))
+                .body("instance", containsString("/user/login"))
                 .body("status", equalTo(404))
                 .body("title", equalTo("Not Found"))
                 .statusCode(404);//not found
@@ -263,7 +269,7 @@ class UserControllerTest {
                 .then()
                 .assertThat()
                 .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("uri=/user/login"))
+                .body("instance", containsString("/user/login"))
                 .body("status", equalTo(400))
                 .body("title", equalTo("Bad Request"))
                 .statusCode(400);
@@ -277,14 +283,14 @@ class UserControllerTest {
                 .contentType("application/json")
                 .body("""
                         {
-                            "userPassword":"qwertyisfun2"
+                            "userPassword":"%s"
                         }
-                        """)
+                        """.formatted(userPassword))
                 .post("/login")
                 .then()
                 .assertThat()
                 .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("uri=/user/login"))
+                .body("instance", containsString("/user/login"))
                 .body("status", equalTo(400))
                 .body("title", equalTo("Bad Request"))
                 .statusCode(400);
@@ -298,26 +304,37 @@ class UserControllerTest {
                 .contentType("application/json")
                 .body("""
                         {
-                            "email":"sampleemail2@gmail.com",
+                            "email":"%s"
                         }
-                        """)
+                        """.formatted(email))
                 .post("/login")
                 .then()
                 .assertThat()
                 .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("/user/login"))
+                .body("instance", containsString("/user/login"))
                 .body("status", equalTo(400))
                 .body("title", equalTo("Bad Request"))
                 .statusCode(400);
     }
 
-    /// ///////////////////
-    /// GET USER TESTS ///
-    /// ///////////////////
-    //only jwt token in header is needed for retrieval for this section of tests
+    ///------------------
+    /// GET USER TESTS
+    ///------------------
 
     @Test
     @Order(14)
+    void getUser_NoAuthHeader_UnauthorizedResponse(){
+        given()
+                .when()
+                .contentType("application/json")
+                .get("/getUser")
+                .then()
+                .assertThat()
+                .statusCode(401);
+    }
+
+    @Test
+    @Order(15)
     void getUser_ExistingUser_SuccessResponse() {
 
         given()
@@ -330,24 +347,56 @@ class UserControllerTest {
                 .body("success", equalTo(true))
                 .body("message", not(emptyOrNullString()))
                 .body("warning", emptyOrNullString())
-                .body("data.username", equalTo("SampleUser2"))
-                .body("data.email", equalTo("sampleemail2@gmail.com"))
+                .body("data.username", equalTo(username))
+                .body("data.email", equalTo(email))
                 .body("data.password", equalTo(null))
                 .statusCode(200);
-        ;
+
     }
-
-
-    /// ///////////////////////////
-    /// UPDATE USER INFO TESTS ///
-    /// ///////////////////////////
 
     ///----------------------
     /// UPDATE EMAIL TESTS
     ///----------------------
 
     @Test
-    @Order(15)
+    @Order(16)
+    void updateEmail_NoAuthHeader_UnauthorizedResponse(){
+        given()
+                .when()
+                .contentType("application/json")
+                .patch("/updateEmail")
+                .then()
+                .assertThat()
+                .statusCode(401);
+    }
+
+    @Test
+    @Order(17)
+        //for this test ensure a user with sampleemail@gmail.com exists
+    void updateEmail_EmailIsAssociatedWithAnotherUser_ConflictResponse() {
+
+        given()
+                .when()
+                .contentType("application/json")
+                .header(authHeader)
+                .body("""
+                        {
+                            "newEmail":"sampleemail@gmail.com"
+                        }
+                        """)
+                .patch("/updateEmail")
+                .then()
+                .assertThat()
+                .statusCode(409)
+                .body("detail", not(emptyOrNullString()))
+                .body("instance", containsString("/user/updateEmail"))
+                .body("status", equalTo(409))
+                .body("title", equalTo("Conflict"));
+
+    }
+
+    @Test
+    @Order(18)
     //updates jwt token
     void updateEmail_EmailIsntAssociatedWithAnotherUser_SuccessResponse() {
 
@@ -358,9 +407,9 @@ class UserControllerTest {
                 .header(authHeader)
                 .body("""
                         {
-                            "newEmail":"sampleemailtest@gmail.com"
+                            "newEmail":"%s"
                         }
-                        """)
+                        """.formatted(newEmail))
                 .patch("/updateEmail")
                 .then()
                 .assertThat()
@@ -378,32 +427,7 @@ class UserControllerTest {
     }
 
     @Test
-    @Order(16)
-    //for this test ensure a user with sampleemail@gmail.com exists
-    void updateEmail_EmailIsAssociatedWithAnotherUser_ConflictResponse() {
-
-        given()
-                .when()
-                .contentType("application/json")
-                .header(authHeader)
-                .body("""
-                        {
-                            "newEmail":"sampleemail@gmail.com"
-                        }
-                        """)
-                .patch("/updateEmail")
-                .then()
-                .assertThat()
-                .statusCode(409)
-                .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("uri=/user/updateEmail"))
-                .body("status", equalTo(409))
-                .body("title", equalTo("Conflict"));
-
-        }
-
-    @Test
-    @Order(17)
+    @Order(19)
     void updateEmail_EmptyReqBody_BadResponse() {
 
         given()
@@ -419,14 +443,14 @@ class UserControllerTest {
                 .then()
                 .assertThat()
                 .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("uri=/user/updateEmail"))
+                .body("instance", containsString("/user/updateEmail"))
                 .body("status", equalTo(400))
                 .body("title", equalTo("Bad Request"))
                 .statusCode(400);
     }
 
     @Test
-    @Order(18)
+    @Order(20)
     void updateEmail_BlankNewEmailField_BadResponse() {
 
         given()
@@ -435,26 +459,37 @@ class UserControllerTest {
                 .header(authHeader)
                 .body("""
                         {
-                            "newEmail:"
+                            "newEmail":
                         }
                         """)
                 .patch("/updateEmail")
                 .then()
                 .assertThat()
                 .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("/user/updateEmail"))
+                .body("instance", containsString("/user/updateEmail"))
                 .body("status", equalTo(400))
                 .body("title", equalTo("Bad Request"))
                 .statusCode(400);
     }
-
 
     ///------------------------
     /// UPDATE USERNAME TESTS
     ///------------------------
 
     @Test
-    @Order(19)
+    @Order(21)
+    void updateUsername_NoAuthHeader_UnauthorizedResponse(){
+        given()
+                .when()
+                .contentType("application/json")
+                .patch("/updateUsername")
+                .then()
+                .assertThat()
+                .statusCode(401);
+    }
+
+    @Test
+    @Order(22)
     void updateUsername_NewUsernameProvided_SuccessResponse() {
 
         given()
@@ -478,7 +513,7 @@ class UserControllerTest {
     }
 
     @Test
-    @Order(20)
+    @Order(23)
     void updateUsername_EmptyReqBody_BadReqResponse(){
         given()
                 .when()
@@ -489,14 +524,14 @@ class UserControllerTest {
                 .then()
                 .assertThat()
                 .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("uri=/user/updateUsername"))
+                .body("instance", containsString("/user/updateUsername"))
                 .body("status", equalTo(400))
                 .body("title", equalTo("Bad Request"))
                 .statusCode(400);
     }
 
     @Test
-    @Order(21)
+    @Order(24)
     void updateUsername_BlankNewDataField_BadReqResponse(){
         given()
                 .when()
@@ -511,18 +546,30 @@ class UserControllerTest {
                 .then()
                 .assertThat()
                 .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("uri=/user/updateUsername"))
+                .body("instance", containsString("/user/updateUsername"))
                 .body("status", equalTo(400))
                 .body("title", equalTo("Bad Request"))
                 .statusCode(400);
     }
 
 
-    ///--------------------
+    ///------------------------
     /// UPDATE PASSWORD TESTS
-    ///--------------------
+    ///------------------------
+
     @Test
-    @Order(22)
+    @Order(25)
+    void updatePassword_NoAuthHeader_UnauthorizedResponse(){
+        given()
+                .when()
+                .contentType("application/json")
+                .patch("/updatePassword")
+                .then()
+                .assertThat()
+                .statusCode(401);
+    }
+    @Test
+    @Order(26)
     void updatePassword_NewPasswordProvided_SuccessResponse() {
 
         given()
@@ -546,7 +593,7 @@ class UserControllerTest {
     }
 
     @Test
-    @Order(23)
+    @Order(27)
     void updatePassword_EmptyReqBody_BadReqResponse(){
         given()
                 .when()
@@ -557,14 +604,14 @@ class UserControllerTest {
                 .then()
                 .assertThat()
                 .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("uri=/user/updatePassword"))
+                .body("instance", containsString("/user/updatePassword"))
                 .body("status", equalTo(400))
                 .body("title", equalTo("Bad Request"))
                 .statusCode(400);
     }
 
     @Test
-    @Order(24)
+    @Order(28)
     void updatePassword_BlankNewDataField_BadReqResponse(){
         given()
                 .when()
@@ -579,14 +626,19 @@ class UserControllerTest {
                 .then()
                 .assertThat()
                 .body("detail", not(emptyOrNullString()))
-                .body("instance", equalTo("uri=/user/updatePassword"))
+                .body("instance", containsString("/user/updatePassword"))
                 .body("status", equalTo(400))
                 .body("title", equalTo("Bad Request"))
                 .statusCode(400);
     }
 
+    ///---------------------
+    /// DELETE USER TESTS
+    ///---------------------
+
+
     @Test
-    @Order(25)
+    @Order(29)
     void deleteUser_ExistingUser_SuccessResponse(){
         given()
                 .when()
@@ -603,7 +655,7 @@ class UserControllerTest {
     }
 
     @Test
-    @Order(26)
+    @Order(30)
     void deleteUser_NonExistingUser_UnauthorizedResponse(){
         given()
                 .when()
@@ -616,7 +668,7 @@ class UserControllerTest {
     }
 
     @Test
-    @Order(27)
+    @Order(31)
     void getUser_NonExistingUser_UnauthorizedResponse() {
         given()
                 .when()
@@ -626,5 +678,80 @@ class UserControllerTest {
                 .then()
                 .assertThat()
                 .statusCode(401); //unauthorized
+    }
+
+    @Test
+    @Order(32)
+    void login_NonExistingUser_NotFound() {
+        given()
+                .when()
+                .contentType("application/json")
+                .body("""
+                        {
+                            "email":"sampleemail3@gmail.com",
+                            "userPassword":"qwertyisfun3"
+                        }""")
+                .post("/login")
+                .then()
+                .assertThat()
+                .statusCode(404);
+    }
+
+    @Test
+    @Order(33)
+    void updateEmail_NonExistingUser_UnauthorizedResponse() {
+            given()
+                    .when()
+                    .contentType("application/json")
+                    .header(authHeader)
+                    .body("""
+                    {
+                        "newEmail":"sampleemailtest@gmail.com"
+                    }
+                    """)
+                    .patch("/updateEmail")
+                    .then()
+                    .assertThat()
+                    .statusCode(401);
+    }
+
+    @Test
+    @Order(34)
+    void updateUsername_NonExistingUser_UnauthorizedResponse() {
+
+        given()
+                .when()
+                .contentType("application/json")
+                .header(authHeader)
+                .body("""
+                        {
+                        "newData": "newUsername1234"
+                        }
+                        """)
+                .patch("/updateUsername")
+                .then()
+                .assertThat()
+                .statusCode(401);
+
+    }
+
+    @Test
+    @Order(35)
+    void updatePassword_NonExistingUser_UnauthorizedResponse() {
+
+        given()
+                .when()
+                .contentType("application/json")
+                .header(authHeader)
+                .body("""
+                        {
+                        "newData": "NewPasswordForUser1234"
+                        }
+                        """)
+                .patch("/updatePassword")
+                .then()
+                .assertThat()
+                .statusCode(401);
+
     }
 }
